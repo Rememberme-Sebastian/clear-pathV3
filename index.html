@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24614f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clear Path">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Clear Path</title>
+<style>
+/* VOICE: calm, kind, never preachy. A tool she shapes herself.
+   IDEA: a pocket field notebook for noticing patterns.
+   PICTURE: the live timer and the two log buttons.
+   COLOUR/TYPE: deep green for growth, warm amber for slips, Figtree.
+   LAYOUT: one column, bottom tabs, sheets slide up for logging. */
+:root{color-scheme:light;--bg:#f4f2ec;--card:#ffffff;--ink:#1d2724;--muted:#66726d;--line:#e3e0d8;--green:#24614f;--green-ink:#ffffff;--green-soft:#e1eee8;--amber:#c47c25;--amber-soft:#f8ebd9;--amber-ink:#6f4510;--coral:#b9503f;--coral-soft:#f6e1dc;--r:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121816;--card:#1b2421;--ink:#e9efec;--muted:#9aa9a3;--line:#2a3531;--green:#6cc3a4;--green-ink:#0f1a16;--green-soft:#1f3a31;--amber:#e6a556;--amber-soft:#3a2c1a;--amber-ink:#f3d2a8;--coral:#ec8a79;--coral-soft:#3d221d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121816;--card:#1b2421;--ink:#e9efec;--muted:#9aa9a3;--line:#2a3531;--green:#6cc3a4;--green-ink:#0f1a16;--green-soft:#1f3a31;--amber:#e6a556;--amber-soft:#3a2c1a;--amber-ink:#f3d2a8;--coral:#ec8a79;--coral-soft:#3d221d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:18px 16px}
+h1{font-size:1.75rem;line-height:1.1;margin:6px 0 4px;font-weight:800;text-wrap:balance}
+h2{font-size:1.05rem;margin:0 0 10px;font-weight:700}
+h3{font-size:.9rem;margin:16px 0 8px;color:var(--muted);font-weight:600}
+p{margin:0 0 8px}.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:none;border-radius:14px;padding:13px 16px;font:600 1rem Figtree,sans-serif;cursor:pointer}
+.btn:focus-visible,.chip:focus-visible,.tick:focus-visible,nav button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.b-main{background:var(--green);color:var(--green-ink)}.b-amber{background:var(--amber-soft);color:var(--amber-ink)}
+.b-ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}.b-danger{background:var(--coral-soft);color:var(--coral)}
+.b-plain{background:transparent;color:var(--muted);min-height:44px}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 .95rem Figtree,sans-serif;cursor:pointer;min-height:42px}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:16px Figtree,sans-serif;background:var(--card);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+label.f{display:block;font-weight:600;font-size:.95rem;margin:16px 0 7px}
+</style>
+
+<main>
+<!-- ============ HOME ============ -->
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.goal{background:var(--green);color:var(--green-ink);border:none}
+.goal .lbl{opacity:.8;font-size:.85rem}
+.goal-text{font-size:1.2rem;font-weight:700;margin:4px 0 12px;line-height:1.25}
+.trio{display:flex;gap:8px}.trio>div{flex:1;background:rgba(255,255,255,.13);border-radius:12px;padding:10px 6px;text-align:center;font-size:.82rem}
+.trio b{display:block;font-size:1.55rem;line-height:1.2}
+.reasons{list-style:none;padding:0;margin:0}
+.reasons li{padding:9px 0 9px 26px;position:relative;border-bottom:1px solid var(--line)}
+.reasons li:last-child{border-bottom:none}
+.reasons li::before{content:"";position:absolute;left:4px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--coral)}
+.timer{text-align:center}
+.tnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.tnums div{background:var(--green-soft);border-radius:12px;padding:10px 2px}
+.tnums b{display:block;font-size:clamp(1.4rem,7vw,1.9rem);color:var(--green);font-variant-numeric:tabular-nums;line-height:1.1}
+.tnums span{font-size:.75rem;color:var(--muted)}
+.money{display:flex;justify-content:space-between;align-items:center;background:var(--amber-soft);color:var(--amber-ink);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:.92rem}
+.money b{font-size:1.3rem;white-space:nowrap}
+.actions{display:flex;gap:10px;margin-bottom:14px}.actions .btn{flex:1;min-height:58px}
+.hab{display:flex;align-items:center;gap:12px;padding:6px 0}
+.tick{flex:none;width:40px;height:40px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--green-ink);font-size:1.05rem;display:inline-flex;align-items:center;justify-content:center}
+.tick.on{background:var(--green);border-color:var(--green)}.tick:disabled{opacity:.3;cursor:default}
+.tod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;height:110px;margin-top:6px}
+.tod div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.75rem;color:var(--muted)}
+.tod i{display:block;width:70%;background:var(--amber);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:4px}
+.foot{font-size:.8rem;color:var(--muted);text-align:center;margin:6px 8px 0}
+</style>
+<section class="page on" id="p-home">
+  <div class="top"><div><h1 id="hTitle">Clear Path</h1><p class="muted" id="hHello"></p></div></div>
+  <div class="card goal" id="goalCard">
+    <div class="lbl">My goal</div>
+    <div class="goal-text" id="goalText"></div>
+    <div class="trio" id="goalTrio"></div>
+    <p id="wkMsg" style="margin:10px 0 0;font-size:.9rem;opacity:.9"></p>
+  </div>
+  <div class="card timer" id="timerCard">
+    <h2 id="tLabel">Time since my last vape</h2>
+    <div class="tnums"><div><b id="tD">0</b><span>days</span></div><div><b id="tH">0</b><span>hours</span></div><div><b id="tM">0</b><span>mins</span></div><div><b id="tS">0</b><span>secs</span></div></div>
+    <p class="muted" id="tSub"></p>
+    <div class="money" id="moneyBox"><span>Money not spent since then</span><b id="moneyVal">$0</b></div>
+  </div>
+  <div class="actions">
+    <button class="btn b-main" onclick="openWin()">I beat a craving</button>
+    <button class="btn b-amber" onclick="openVape()">I had a vape</button>
+  </div>
+  <div class="card"><h2>Why I'm doing this</h2><ul class="reasons" id="reasonsList"></ul></div>
+  <div class="card" id="todCard"><h2>When I usually vape</h2><p class="muted" id="todSub"></p><div class="tod" id="todBars"></div></div>
+  <div class="card" id="habCard"><h2>Today's good habits</h2><div id="todayHabits"></div></div>
+  <p class="foot">Clear Path builds awareness of your vaping. It's not a treatment. For extra support, call Quitline on 0800 778 778.</p>
+</section>
+
+<!-- ============ INSIGHTS ============ -->
+<style>
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;border:none;background:none;min-height:40px;border-radius:10px;font:500 .88rem Figtree,sans-serif;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--card);font-weight:700}
+.stats{display:flex;gap:10px;margin-bottom:14px}.stats>div{flex:1;border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:1.8rem;line-height:1.15}
+.s-v{background:var(--amber-soft);color:var(--amber-ink)}.s-w{background:var(--green-soft);color:var(--green)}
+.pat{background:var(--green-soft);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;height:140px}
+.bc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bp{display:flex;align-items:flex-end;gap:2px;height:100px;width:100%;justify-content:center}
+.bar{width:42%;border-radius:4px 4px 0 0;min-height:2px}.bar.v{background:var(--amber)}.bar.w{background:var(--green)}
+.bl{font-size:.68rem;color:var(--muted);margin-top:4px;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rank{margin:0;padding:0;list-style:none}
+.rank li{display:grid;grid-template-columns:40% 1fr 28px;align-items:center;gap:8px;margin-bottom:8px;font-size:.92rem}
+.rank .tr{background:var(--line);border-radius:6px;height:10px;overflow:hidden}
+.rank .fi{height:100%;background:var(--amber);border-radius:6px}.rank.good .fi{background:var(--green)}
+.rank .n{text-align:right;color:var(--muted)}
+.entry{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px}.entry:last-child{border-bottom:none}
+.entry .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.entry .body{flex:1;font-size:.9rem}
+.entry .del{border:none;background:none;color:var(--muted);font-size:1rem;cursor:pointer;width:36px;height:36px}
+.empty{color:var(--muted);font-size:.92rem;text-align:center;padding:10px 0}
+</style>
+<section class="page" id="p-insights">
+  <h1>What I'm learning</h1>
+  <p class="muted">Awareness first. The patterns show you where to focus.</p>
+  <div class="seg" id="rangeSeg"><button data-r="7">7 days</button><button data-r="30" class="on">30 days</button><button data-r="60">2 months</button><button data-r="0">All</button></div>
+  <div class="stats"><div class="s-v"><b id="sV">0</b>vapes</div><div class="s-w"><b id="sW">0</b>cravings beaten</div></div>
+  <div class="card"><h2>Patterns</h2><div id="patterns"></div></div>
+  <div class="card">
+    <h2>Share with your doctor or coach</h2>
+    <p class="muted">A one-page summary of your last 30 days. Show it at your next appointment.</p>
+    <button class="btn b-ghost" onclick="openSummary()">Show my summary</button>
+  </div>
+  <div class="card"><h2>Week by week</h2><div class="bars" id="bars"></div>
+    <div class="legend"><span><i style="background:var(--amber)"></i>Vapes</span><span><i style="background:var(--green)"></i>Cravings beaten</span></div></div>
+  <div class="card"><h2>When I vape</h2>
+    <h3>Where</h3><ul class="rank" id="rPlace"></ul>
+    <h3>How I felt</h3><ul class="rank" id="rFeel"></ul>
+    <h3>What was going on</h3><ul class="rank" id="rSit"></ul>
+    <h3>Time of day</h3><ul class="rank" id="rTime"></ul>
+    <h3>Under pressure</h3><ul class="rank" id="rPress"></ul></div>
+  <div class="card"><h2>What helps me beat cravings</h2><ul class="rank good" id="rHelp"></ul></div>
+  <div class="card"><h2>History</h2><div id="histList"></div></div>
+</section>
+
+<!-- ============ HABITS ============ -->
+<style>
+.streaks{display:flex;gap:10px;margin-bottom:8px}.streaks>div{flex:1;background:var(--green-soft);border-radius:14px;padding:12px;text-align:center;color:var(--green)}
+.streaks b{display:block;font-size:1.9rem;line-height:1.15}
+.grid{width:100%;border-collapse:collapse;table-layout:fixed}
+.grid th{font-size:.72rem;color:var(--muted);font-weight:600;padding:4px 0}.grid th.today{color:var(--green)}
+.grid td{padding:3px 1px;text-align:center}.grid td.hn{text-align:left;font-weight:600;font-size:.92rem;padding:12px 2px 2px}
+.grid .tick{width:min(40px,100%);height:40px}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.dots span{height:8px;border-radius:4px;background:var(--line)}.dots .full{background:var(--green)}.dots .part{background:var(--green);opacity:.4}
+.past{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}.past:last-child{border-bottom:none}
+</style>
+<section class="page" id="p-habits">
+  <h1>Good habits</h1>
+  <p class="muted">Every tick is a win. Seven day blocks, with an overall streak running across them.</p>
+  <div class="streaks"><div><b id="stCur">0</b>day streak</div><div><b id="stBest">0</b>best streak</div></div>
+  <p class="muted" style="text-align:center">A streak day means every habit ticked.</p>
+  <div class="card"><h2 id="blkTitle">Block 1</h2><p class="muted" id="blkSub"></p><table class="grid" id="grid"></table><div class="dots" id="blkDots"></div></div>
+  <div class="card"><h2>Past blocks</h2><div id="pastBlocks"></div></div>
+</section>
+
+<!-- ============ EDIT ============ -->
+<style>
+.el .r{display:flex;gap:8px;margin-bottom:8px}.el .r input{flex:1}
+.el .r button{border:none;background:var(--coral-soft);color:var(--coral);border-radius:10px;width:46px;font-size:1.1rem;cursor:pointer}
+.add{display:flex;gap:8px}.add input{flex:1}
+.add button{border:none;background:var(--green);color:var(--green-ink);border-radius:10px;padding:0 16px;font:600 1rem Figtree,sans-serif;cursor:pointer;min-height:46px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.tog:last-child{border-bottom:none}
+.sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:relative;z-index:1}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--green)}.sw input:checked+span::after{transform:translateX(22px)}
+.sw input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+</style>
+<section class="page" id="p-edit">
+  <h1>Make it mine</h1>
+  <p class="muted">Change anything here. It all saves straight away.</p>
+  <div class="card"><h2>Name and goal</h2>
+    <label class="f" for="eName">My name</label><input type="text" id="eName">
+    <label class="f">My approach</label><div class="chips" id="eGoalType" data-single="1"></div>
+    <div id="eQuitWrap"><label class="f" for="eQuitDate">Quit date</label><input type="date" id="eQuitDate"></div>
+    <label class="f" for="eGoal">My goal in my words</label><textarea id="eGoal"></textarea>
+    <label class="f" for="eTarget">Weekly target (most vapes I'm aiming for)</label>
+    <input type="number" id="eTarget" min="0" inputmode="numeric" placeholder="Leave blank for no target"></div>
+  <div class="card"><h2>On my home screen</h2><div id="eShow"></div>
+    <label class="f" for="eSpend">Roughly what I spend on vaping a week ($)</label>
+    <input type="number" id="eSpend" min="0" inputmode="decimal" placeholder="For the money counter"></div>
+  <div class="card"><h2>My reasons</h2><div class="el" id="eReasons"></div></div>
+  <div class="card"><h2>My habits</h2><div class="el" id="eHabits"></div></div>
+  <div class="card"><h2>Quick tap options</h2><p class="muted">These are the buttons you see when you log.</p>
+    <h3>Where I was</h3><div class="el" id="eO-places"></div>
+    <h3>How I felt</h3><div class="el" id="eO-feelings"></div>
+    <h3>What was going on</h3><div class="el" id="eO-situations"></div>
+    <h3>What helped me beat a craving</h3><div class="el" id="eO-helpers"></div></div>
+  <div class="card"><h2>Setup and backup</h2>
+    <p class="muted">Everything lives on this phone only. Nobody else can see it. Save a backup now and then so nothing gets lost.</p>
+    <div class="row2"><button class="btn b-ghost" onclick="exportData()">Save backup</button><button class="btn b-ghost" onclick="document.getElementById('importFile').click()">Load backup</button></div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+    <button class="btn b-ghost" style="margin-top:10px" onclick="startSetup(true)">Redo my setup</button>
+    <button class="btn b-danger" style="margin-top:10px" onclick="resetAll()">Start fresh (clears everything)</button></div>
+</section>
+</main>
+
+<!-- ============ NAV ============ -->
+<style>
+.page{display:none}.page.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;border:none;background:none;padding:9px 0 11px;font:500 .75rem Figtree,sans-serif;color:var(--muted);cursor:pointer;min-height:56px}
+nav svg{display:block;margin:0 auto 3px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--green);font-weight:700}
+</style>
+<nav>
+  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-p="insights"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+  <button data-p="habits"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg>Habits</button>
+  <button data-p="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Edit</button>
+</nav>
+
+<!-- ============ SHEETS ============ -->
+<style>
+.sbg{position:fixed;inset:0;background:rgba(10,20,16,.5);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.sbg.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.x{border:none;background:var(--line);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:1rem;cursor:pointer;flex:none}
+.quick{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px;margin:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:14px;max-width:88%;text-align:center;opacity:0;transition:.3s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:.92rem;white-space:pre-wrap;line-height:1.5}
+</style>
+<div class="sbg" id="vapeSheet"><div class="sheet">
+  <div class="shead"><h2 style="margin:0">Log a vape</h2><button class="x" onclick="closeSheets()" aria-label="Close">✕</button></div>
+  <p class="muted">No judgement. Every log teaches you something.</p>
+  <div class="quick"><p class="muted" style="margin-bottom:8px">In a rush? Log it now and move on.</p><button class="btn b-amber" onclick="saveVape(true)">Just log it</button></div>
+  <label class="f" for="vTime">When</label><input type="datetime-local" id="vTime">
+  <label class="f">Where were you?</label><div class="chips" id="vPlace" data-single="1"></div>
+  <label class="f">How were you feeling? (pick any)</label><div class="chips" id="vFeel"></div>
+  <label class="f">Were you under pressure?</label><div class="chips" id="vPress" data-single="1"></div>
+  <label class="f">What was going on? (pick any)</label><div class="chips" id="vSit"></div>
+  <label class="f" for="vNote">Anything else? (optional)</label><textarea id="vNote" placeholder="Type here if you want to"></textarea>
+  <button class="btn b-main" style="margin-top:16px" onclick="saveVape(false)">Save</button>
+</div></div>
+
+<div class="sbg" id="winSheet"><div class="sheet">
+  <div class="shead"><h2 style="margin:0">Craving beaten</h2><button class="x" onclick="closeSheets()" aria-label="Close">✕</button></div>
+  <p class="muted">Nice work. What helped you get through it?</p>
+  <label class="f">What helped? (pick any)</label><div class="chips" id="wHelp"></div>
+  <label class="f">How were you feeling when it hit?</label><div class="chips" id="wFeel"></div>
+  <label class="f" for="wNote">Anything else? (optional)</label><textarea id="wNote" placeholder="Type here if you want to"></textarea>
+  <button class="btn b-main" style="margin-top:16px" onclick="saveWin()">Save my win</button>
+</div></div>
+
+<div class="sbg" id="sumSheet"><div class="sheet">
+  <div class="shead"><h2 style="margin:0">My summary</h2><button class="x" onclick="closeSheets()" aria-label="Close">✕</button></div>
+  <p class="muted">Show this screen, or copy it into a message or email.</p>
+  <div class="sum" id="sumText"></div>
+  <button class="btn b-main" style="margin-top:14px" onclick="copySummary()">Copy summary</button>
+</div></div>
+
+<!-- ============ SETUP ============ -->
+<style>
+.setup{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;overflow-y:auto}
+.setup.on{display:block}
+.sw-in{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.prog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-bottom:22px}
+.prog span{height:5px;border-radius:3px;background:var(--line)}.prog .done{background:var(--green)}
+.step{flex:1}.step h1{font-size:1.9rem}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;color:var(--ink);font:16px Figtree,sans-serif}
+.opt b{display:block;margin-bottom:2px}.opt span{color:var(--muted);font-size:.9rem}
+.opt.on{border-color:var(--green);background:var(--green-soft)}
+.snav{display:flex;gap:10px;margin-top:24px}.snav .btn{flex:1}
+.hello-art{display:block;width:100%;max-width:300px;height:auto;margin:6px auto 18px}
+</style>
+<div class="setup" id="setup"><div class="sw-in">
+  <div class="prog" id="prog"></div>
+  <div class="step" id="stepBody"></div>
+  <div class="snav"><button class="btn b-plain" id="sBack">Back</button><button class="btn b-main" id="sNext">Next</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='clearpath-v1';
+const PRESSURE=['Yes, a lot','A bit','No'];
+const $=id=>document.getElementById(id);
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseDay=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(k,n)=>{const d=parseDay(k);d.setDate(d.getDate()+n);return dayKey(d)};
+const daysBetween=(a,b)=>Math.round((parseDay(b)-parseDay(a))/864e5);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmtD=k=>parseDay(k).toLocaleDateString('en-NZ',{day:'numeric',month:'short'});
+
+/* ---------- options for setup ---------- */
+const REASONS=['My health','My kids and family','Save money','Fitness and breathing','Be in control','Sleep better','Set a good example','Smell and taste','Feel less anxious'];
+const TRIGGERS=['Stress','Boredom','Feeling anxious','Drinking alcohol','After meals','Coffee','Scrolling my phone','Driving','Just woke up','Before bed','Taking a break','Social time'];
+const HABIT_FOR={
+ 'Before bed':'Vape stays out of the bedroom','Drinking alcohol':'Left my vape in the car when out drinking',
+ 'After meals':'Short walk after meals instead','Stress':'Five slow breaths before reaching for it',
+ 'Boredom':'Kept my hands busy when bored','Scrolling my phone':'Phone time without the vape',
+ 'Driving':'Vape in the glovebox while driving','Just woke up':'No vape for the first 30 minutes of the day',
+ 'Social time':'Told a friend I\'m cutting down','Coffee':'Coffee without the vape',
+ 'Feeling anxious':'Went outside for fresh air when anxious','Taking a break':'Took my break without the vape'};
+const BASE_HABITS=['Logged every vape today','Vape put away around the kids','Glass of water when a craving hit'];
+const SHOW_OPTS=[['timer','Time since my last vape'],['week','This week against last week'],['money','Money not spent'],['tod','When I usually vape'],['habits','Today\'s habits']];
+const GOALS={cut:['Cut down slowly','Fewer vapes each week, at my own pace.'],quit:['Quit on a set date','Pick a day, and cut down on the way there.'],aware:['Just notice for now','Learn my patterns first, then decide.']};
+
+function defaults(){
+  const today=dayKey(new Date());
+  return {v:2,setupDone:false,name:'',title:'Clear Path',
+    profile:{years:'',often:'',first:'',smoked:''},
+    goalType:'cut',quitDate:'',goal:'Cut down slowly, with fewer vapes each week.',target:'',
+    reasons:[],triggers:[],show:{timer:true,week:true,money:false,tod:true,habits:true},weeklySpend:'',
+    habits:[],
+    opts:{places:['Home','Bed','Car','Work','Out on a walk','With friends','Around the kids','Outside','Other'],
+      feelings:['Anxious','Stressed','Bored','Tired','Sad','Angry','Lonely','Happy','Relaxed','On autopilot'],
+      situations:['After a meal','With a drink','Scrolling my phone','Taking a break','Before bed','Just woke up','Social time','After a hard moment','Waiting around'],
+      helpers:['Went for a walk','Talked to someone','Cuddle with the kids','Drink of water','Kept my hands busy','Waited it out','Deep breaths','Had a snack','Vape was out of reach','Called or texted someone']},
+    vapes:[],wins:[],ticks:{},start:Date.now(),blockStart:today};
+}
+let S;
+try{ const raw=JSON.parse(localStorage.getItem(KEY)); if(raw){ S=Object.assign(defaults(),raw); S.show=Object.assign(defaults().show,raw.show||{}); S.profile=Object.assign(defaults().profile,raw.profile||{}); if(!raw.v||raw.v<2){S.v=2;S.setupDone=true;} } }catch(e){}
+if(!S) S=defaults();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- toast / confirm ---------- */
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+const VAPE_MSGS=['Logged. Knowing your patterns is how change starts.','Saved. One slip doesn\'t undo your progress.','Got it. That\'s awareness in action.','Logged. You\'re doing the work.'];
+const WIN_MSGS=['You beat it! That\'s a real win.','Craving beaten. You\'re stronger than it.','Win saved. That\'s progress.','Nice one! It gets easier each time.'];
+const HAB_MSGS=['Ticked! Good habit locked in.','Nice one. That\'s a win.','Another good choice made.','Love it. Keep stacking these.'];
+function confirmBox(m){return new Promise(res=>{const bg=document.createElement('div');bg.className='sbg on';
+  bg.innerHTML=`<div class="sheet"><p style="font-weight:600;margin:6px 0 16px">${esc(m)}</p><div class="row2"><button class="btn b-ghost">Cancel</button><button class="btn b-danger">Yes</button></div></div>`;
+  const done=v=>{bg.remove();res(v)};bg.querySelector('.b-ghost').onclick=()=>done(false);bg.querySelector('.b-danger').onclick=()=>done(true);
+  bg.onclick=e=>{if(e.target===bg)done(false)};document.body.appendChild(bg)})}
+
+/* ---------- chips ---------- */
+function chips(el,list,sel=[],single=false,onChange){
+  el.innerHTML=list.map(o=>`<button type="button" class="chip${sel.includes(o)?' on':''}">${esc(o)}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    if(single){const was=c.classList.contains('on');el.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));if(!was)c.classList.add('on')}else c.classList.toggle('on');
+    onChange&&onChange([...el.querySelectorAll('.chip.on')].map(x=>x.textContent))});
+}
+const chipVals=id=>[...document.querySelectorAll('#'+id+' .chip.on')].map(c=>c.textContent);
+const orderByTriggers=list=>{const t=S.triggers||[];return [...list].sort((a,b)=>(t.some(x=>b.toLowerCase().includes(x.toLowerCase().split(' ')[0]))?1:0)-(t.some(x=>a.toLowerCase().includes(x.toLowerCase().split(' ')[0]))?1:0))};
+
+/* ---------- nav ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));
+  scrollTo(0,0);render()});
+
+/* ---------- logging ---------- */
+const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+window.openVape=()=>{$('vTime').value=nowLocal();chips($('vPlace'),S.opts.places,[],true);chips($('vFeel'),S.opts.feelings);
+  chips($('vPress'),PRESSURE,[],true);chips($('vSit'),orderByTriggers(S.opts.situations));$('vNote').value='';$('vapeSheet').classList.add('on')};
+window.openWin=()=>{chips($('wHelp'),S.opts.helpers);chips($('wFeel'),S.opts.feelings);$('wNote').value='';$('winSheet').classList.add('on')};
+window.closeSheets=()=>document.querySelectorAll('.sbg').forEach(s=>s.classList.remove('on'));
+document.querySelectorAll('.sbg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)closeSheets()}));
+window.saveVape=quick=>{
+  let t=Date.now();
+  if(!quick){const v=$('vTime').value;const p=v?new Date(v).getTime():NaN;if(!isNaN(p)&&p<=Date.now())t=p}
+  S.vapes.push(quick?{id:uid(),t,place:'',feelings:[],pressure:'',situations:[],note:''}:
+    {id:uid(),t,place:chipVals('vPlace')[0]||'',feelings:chipVals('vFeel'),pressure:chipVals('vPress')[0]||'',situations:chipVals('vSit'),note:$('vNote').value.trim()});
+  S.vapes.sort((a,b)=>a.t-b.t);save();closeSheets();render();toast(pick(VAPE_MSGS))};
+window.saveWin=()=>{S.wins.push({id:uid(),t:Date.now(),helpers:chipVals('wHelp'),feelings:chipVals('wFeel'),note:$('wNote').value.trim()});save();closeSheets();render();toast(pick(WIN_MSGS))};
+
+/* ---------- time helpers ---------- */
+const weekStart=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()};
+const inWeek=(a,ws)=>a.filter(x=>x.t>=ws&&x.t<ws+7*864e5).length;
+const lastVape=()=>S.vapes.length?S.vapes[S.vapes.length-1].t:null;
+const fmtWhen=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit'})};
+const fmtDur=ms=>{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} day${d>1?'s':''} ${h} hr`:h?`${h} hr ${m} min`:`${m} min`};
+const tod=ts=>{const h=new Date(ts).getHours();return h>=5&&h<12?'Morning':h>=12&&h<17?'Afternoon':h>=17&&h<21?'Evening':'Night'};
+
+function tickTimer(){
+  const last=lastVape(),from=last||S.start;let diff=Math.max(0,Date.now()-from);
+  $('tD').textContent=Math.floor(diff/864e5);diff%=864e5;$('tH').textContent=Math.floor(diff/36e5);diff%=36e5;
+  $('tM').textContent=Math.floor(diff/6e4);$('tS').textContent=Math.floor(diff%6e4/1e3);
+  $('tLabel').textContent=last?'Time since my last vape':'Time since I started';
+  const ts=S.vapes.map(v=>v.t);let best=0;for(let i=1;i<ts.length;i++)best=Math.max(best,ts[i]-ts[i-1]);
+  if(last)best=Math.max(best,Date.now()-last);
+  $('tSub').textContent=last?`Last one: ${fmtWhen(last)}${ts.length>1?'. Longest gap: '+fmtDur(best):''}`:'Log a vape any time with the button below.';
+  const sp=Number(S.weeklySpend);const showM=S.show.money&&sp>0;$('moneyBox').style.display=showM?'':'none';
+  if(showM)$('moneyVal').textContent='$'+(sp/7*(Date.now()-from)/864e5).toFixed(2);
+}
+
+/* ---------- habits ---------- */
+const habitsFor=d=>S.habits.filter(h=>!h.from||h.from<=d);
+const isFull=d=>{const hs=habitsFor(d);if(!hs.length)return false;const t=S.ticks[d]||[];return hs.every(h=>t.includes(h.id))};
+const tickCount=d=>{const t=S.ticks[d]||[];return habitsFor(d).filter(h=>t.includes(h.id)).length};
+const firstDay=()=>dayKey(S.start);
+function curStreak(){const today=dayKey(new Date());let d=isFull(today)?today:addDays(today,-1),n=0;while(d>=firstDay()&&isFull(d)){n++;d=addDays(d,-1)}return n}
+function bestStreak(){const today=dayKey(new Date());let d=firstDay(),r=0,b=0;while(d<=today){if(isFull(d)){r++;b=Math.max(b,r)}else r=0;d=addDays(d,1)}return b}
+window.toggleTick=(d,id)=>{const t=S.ticks[d]=S.ticks[d]||[];const i=t.indexOf(id);
+  if(i>=0)t.splice(i,1);else{t.push(id);toast(isFull(d)?'Every habit done. Streak day earned!':pick(HAB_MSGS))}save();render()};
+
+/* ---------- render ---------- */
+let range=30;
+document.querySelectorAll('#rangeSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rangeSeg button').forEach(x=>x.classList.toggle('on',x===b));range=+b.dataset.r;renderInsights()});
+const inRange=a=>range?a.filter(x=>x.t>=Date.now()-range*864e5):a;
+const tally=items=>{const m={};items.forEach(i=>{if(i)m[i]=(m[i]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const rankHTML=(e,empty)=>!e.length?`<li class="muted" style="display:block">${empty}</li>`:e.slice(0,6).map(([k,n])=>`<li><span>${esc(k)}</span><span class="tr"><span class="fi" style="width:${n/e[0][1]*100}%;display:block"></span></span><span class="n">${n}</span></li>`).join('');
+
+function render(){
+  document.title=S.title;$('hTitle').textContent=S.title;
+  const hr=new Date().getHours();
+  $('hHello').textContent=(hr<12?'Morning':hr<17?'Afternoon':'Evening')+(S.name?', '+S.name:'')+'. Your tool, your way.';
+  $('goalText').textContent=S.goal;
+  const ws=weekStart(Date.now()),tw=inWeek(S.vapes,ws),lw=inWeek(S.vapes,ws-7*864e5);
+  const hasT=S.target!==''&&S.target!=null;const trio=[];
+  if(S.show.week){trio.push(`<div><b>${tw}</b>this week</div>`,`<div><b>${lw}</b>last week</div>`);if(hasT)trio.push(`<div><b>${esc(S.target)}</b>my target</div>`)}
+  if(S.goalType==='quit'&&S.quitDate){const left=daysBetween(dayKey(new Date()),S.quitDate);trio.unshift(`<div><b>${Math.max(0,left)}</b>${left>0?'days to go':'quit day!'}</div>`)}
+  $('goalTrio').innerHTML=trio.join('');$('goalTrio').style.display=trio.length?'':'none';
+  let msg='';
+  if(S.show.week){if(hasT&&tw<=+S.target)msg=tw<lw?'Under target and down on last week. Great work.':'You\'re within your target this week.';
+    else if(tw<lw)msg='Fewer than last week so far. Keep it going.';else if(tw===0)msg='A fresh week. You\'ve got this.';else msg='Every week is a new chance. Small steps count.'}
+  else if(S.goalType==='aware')msg='Just log honestly. The patterns will come.';
+  $('wkMsg').textContent=msg;
+  $('timerCard').style.display=S.show.timer||S.show.money?'':'none';
+  document.querySelector('#timerCard .tnums').style.display=S.show.timer?'':'none';
+  $('tLabel').style.display=S.show.timer?'':'none';
+  $('reasonsList').innerHTML=S.reasons.length?S.reasons.map(r=>`<li>${esc(r)}</li>`).join(''):'<li class="muted">Add your reasons in Edit.</li>';
+  // time of day
+  const counts=['Morning','Afternoon','Evening','Night'].map(k=>[k,S.vapes.filter(v=>tod(v.t)===k).length]);
+  const mx=Math.max(1,...counts.map(c=>c[1]));
+  $('todCard').style.display=S.show.tod?'':'none';
+  $('todSub').textContent=S.vapes.length<3?'Log a few vapes and this fills in.':'Based on everything you\'ve logged.';
+  $('todBars').innerHTML=counts.map(([k,n])=>`<div><i style="height:${n/mx*80}%"></i>${k} (${n})</div>`).join('');
+  // today habits
+  $('habCard').style.display=S.show.habits?'':'none';
+  const today=dayKey(new Date()),hs=habitsFor(today),t=S.ticks[today]||[];
+  $('todayHabits').innerHTML=hs.length?hs.map(h=>`<div class="hab"><button class="tick${t.includes(h.id)?' on':''}" onclick="toggleTick('${today}','${h.id}')" aria-label="Tick ${esc(h.name)}">${t.includes(h.id)?'✓':''}</button><span>${esc(h.name)}</span></div>`).join('')+`<p class="muted" style="margin-top:8px">Streak: ${curStreak()} day${curStreak()===1?'':'s'}</p>`:'<p class="empty">Add habits in Edit.</p>';
+  tickTimer();renderInsights();renderHabits();renderEdit();
+}
+
+function renderInsights(){
+  const V=inRange(S.vapes),W=inRange(S.wins);$('sV').textContent=V.length;$('sW').textContent=W.length;
+  const pl=tally(V.map(v=>v.place)),fe=tally(V.flatMap(v=>v.feelings)),si=tally(V.flatMap(v=>v.situations)),tm=tally(V.map(v=>tod(v.t))),pr=tally(V.map(v=>v.pressure)),he=tally(W.flatMap(w=>w.helpers));
+  $('rPlace').innerHTML=rankHTML(pl,'Nothing logged yet');$('rFeel').innerHTML=rankHTML(fe,'Nothing logged yet');$('rSit').innerHTML=rankHTML(si,'Nothing logged yet');
+  $('rTime').innerHTML=rankHTML(tm,'Nothing logged yet');$('rPress').innerHTML=rankHTML(pr,'Nothing logged yet');$('rHelp').innerHTML=rankHTML(he,'Log a beaten craving to see what works for you');
+  const p=[],lbl=range?(range===60?'the last 2 months':'the last '+range+' days'):'all your time using this';
+  if(V.length||W.length)p.push(`In ${lbl} you've logged <b>${V.length}</b> vape${V.length===1?'':'s'} and beaten <b>${W.length}</b> craving${W.length===1?'':'s'}.`);
+  if(V.length>=2){const b=[];if(pl[0])b.push(`at <b>${esc(pl[0][0])}</b>`);if(tm[0])b.push(`in the <b>${tm[0][0].toLowerCase()}</b>`);if(b.length)p.push(`Most of your vapes happen ${b.join(' ')}.`);
+    if(fe[0])p.push(`The feeling that shows up most is <b>${esc(fe[0][0])}</b>${fe[1]?`, then <b>${esc(fe[1][0])}</b>`:''}.`);
+    if(si[0])p.push(`A common trigger is <b>${esc(si[0][0])}</b>.`);
+    const pa=V.filter(v=>v.pressure).length,pc=V.filter(v=>v.pressure&&v.pressure!=='No').length;if(pc)p.push(`You felt under pressure for <b>${pc} of ${pa}</b> vapes where you answered.`)}
+  if(he[0])p.push(`What works best for you: <b>${esc(he[0][0])}</b>. Remember that next time a craving hits.`);
+  if(W.length>V.length&&V.length)p.push('You\'ve beaten more cravings than you\'ve given in to. That\'s huge.');
+  $('patterns').innerHTML=p.length?p.map(x=>`<div class="pat">${x}</div>`).join(''):'<p class="empty">Start logging and your patterns will show up here.</p>';
+  const ws=weekStart(Date.now()),cols=[];let mx=1;
+  for(let i=7;i>=0;i--){const s=ws-i*7*864e5,v=inWeek(S.vapes,s),w=inWeek(S.wins,s);mx=Math.max(mx,v,w);cols.push({s,v,w})}
+  $('bars').innerHTML=cols.map(c=>{const d=new Date(c.s);return `<div class="bc"><div class="bp"><div class="bar v" style="height:${c.v/mx*100}%" title="${c.v} vapes"></div><div class="bar w" style="height:${c.w/mx*100}%" title="${c.w} wins"></div></div><span class="bl">${d.getDate()}/${d.getMonth()+1}</span></div>`}).join('');
+  const all=[...V.map(v=>({...v,k:'v'})),...W.map(w=>({...w,k:'w'}))].sort((a,b)=>b.t-a.t);
+  $('histList').innerHTML=all.length?all.slice(0,60).map(e=>{const parts=e.k==='v'?[e.place,e.feelings.join(', '),e.pressure?'Pressure: '+e.pressure:'',e.situations.join(', ')]:[e.helpers.length?'Helped: '+e.helpers.join(', '):'',e.feelings.join(', ')];
+    const txt=parts.filter(Boolean).join(' · ')||(e.k==='v'?'Quick log':'');
+    return `<div class="entry"><span class="dot" style="background:${e.k==='v'?'var(--amber)':'var(--green)'}"></span><div class="body"><b>${e.k==='v'?'Vape':'Craving beaten'}</b> <span class="muted">${fmtWhen(e.t)}</span><br>${esc(txt)}${e.note?`<br><i>${esc(e.note)}</i>`:''}</div><button class="del" onclick="delEntry('${e.k}','${e.id}')" aria-label="Delete">✕</button></div>`}).join(''):'<p class="empty">Nothing here yet.</p>';
+}
+window.delEntry=async(k,id)=>{if(!await confirmBox('Delete this entry?'))return;if(k==='v')S.vapes=S.vapes.filter(x=>x.id!==id);else S.wins=S.wins.filter(x=>x.id!==id);save();render()};
+
+function renderHabits(){
+  $('stCur').textContent=curStreak();$('stBest').textContent=bestStreak();
+  const today=dayKey(new Date()),n=Math.max(0,Math.floor(daysBetween(S.blockStart,today)/7)),start=addDays(S.blockStart,n*7),end=addDays(start,6);
+  const days=[...Array(7)].map((_,i)=>addDays(start,i)),full=days.filter(d=>d<=today&&isFull(d)).length,left=daysBetween(today,end);
+  $('blkTitle').textContent='Block '+(n+1);
+  $('blkSub').textContent=`${fmtD(start)} to ${fmtD(end)}. ${full} of 7 full days so far${left>0?`, ${left} day${left>1?'s':''} to go`:'. Last day of this block'}.`;
+  let h='<tr>'+days.map(d=>`<th class="${d===today?'today':''}">${'SMTWTFS'[parseDay(d).getDay()]}<br>${parseDay(d).getDate()}</th>`).join('')+'</tr>';
+  if(!S.habits.length)h+='<tr><td colspan="7" class="empty">Add habits in Edit.</td></tr>';
+  S.habits.forEach(hb=>{h+=`<tr><td colspan="7" class="hn">${esc(hb.name)}</td></tr><tr>`+days.map(d=>{const fut=d>today,on=(S.ticks[d]||[]).includes(hb.id);
+    return `<td><button class="tick${on?' on':''}" ${fut?'disabled':`onclick="toggleTick('${d}','${hb.id}')"`} aria-label="${esc(hb.name)} ${d}">${on?'✓':''}</button></td>`}).join('')+'</tr>'});
+  $('grid').innerHTML=h;
+  $('blkDots').innerHTML=days.map(d=>`<span class="${d<=today&&isFull(d)?'full':d<=today&&tickCount(d)?'part':''}"></span>`).join('');
+  const out=[];for(let i=n-1;i>=0;i--){const s=addDays(S.blockStart,i*7),ds=[...Array(7)].map((_,j)=>addDays(s,j));
+    out.push(`<div class="past"><span>Block ${i+1} <span class="muted">from ${fmtD(s)}</span></span><span><b>${ds.filter(isFull).length}/7</b> full days · ${ds.reduce((a,d)=>a+tickCount(d),0)} ticks</span></div>`)}
+  $('pastBlocks').innerHTML=out.length?out.join(''):'<p class="empty">Your finished blocks will show here.</p>';
+}
+
+/* ---------- summary ---------- */
+function buildSummary(){
+  const from=Date.now()-30*864e5,V=S.vapes.filter(v=>v.t>=from),W=S.wins.filter(w=>w.t>=from);
+  const top=(e,n=3)=>e.slice(0,n).map(([k,c])=>`${k} (${c})`).join(', ')||'not recorded';
+  const ws=weekStart(Date.now()),wk=[];for(let i=3;i>=0;i--)wk.push(inWeek(S.vapes,ws-i*7*864e5));
+  const dIn=[...Array(30)].map((_,i)=>addDays(dayKey(new Date()),-i)).filter(d=>d>=firstDay());
+  const pa=V.filter(v=>v.pressure).length,pc=V.filter(v=>v.pressure&&v.pressure!=='No').length;
+  const L=[`Clear Path summary${S.name?' for '+S.name:''}`,`${fmtD(dayKey(from))} to ${fmtD(dayKey(new Date()))}`,'',
+    `Goal: ${S.goal}`,S.target!==''?`Weekly target: ${S.target} or fewer`:'',
+    S.profile.years?`Vaping for: ${S.profile.years}. ${S.profile.often?'Usually '+S.profile.often.toLowerCase()+'.':''}`:'',
+    S.profile.first?`First vape of the day: ${S.profile.first.toLowerCase()}`:'','',
+    `Vapes logged: ${V.length}`,`Last 4 weeks: ${wk.join(', ')} (oldest to newest)`,`Cravings beaten: ${W.length}`,'',
+    `Most common places: ${top(tally(V.map(v=>v.place)))}`,`Most common times: ${top(tally(V.map(v=>tod(v.t))))}`,
+    `Most common feelings: ${top(tally(V.flatMap(v=>v.feelings)))}`,`What was going on: ${top(tally(V.flatMap(v=>v.situations)))}`,
+    pa?`Under pressure: ${pc} of ${pa} (where answered)`:'','',
+    `What helps beat cravings: ${top(tally(W.flatMap(w=>w.helpers)))}`,
+    S.habits.length?`Habit days fully ticked: ${dIn.filter(isFull).length} of ${dIn.length}. Best streak: ${bestStreak()} days`:'',
+    '','Recorded by me in the Clear Path app. Self-reported.'];
+  return L.filter((l,i)=>l!==''||L[i-1]!=='').join('\n');
+}
+window.openSummary=()=>{$('sumText').textContent=buildSummary();$('sumSheet').classList.add('on')};
+window.copySummary=async()=>{try{await navigator.clipboard.writeText(buildSummary());toast('Summary copied.')}catch(e){toast('Copy didn\'t work here. Take a screenshot instead.')}};
+
+/* ---------- edit ---------- */
+let editWired=false;
+function renderEdit(){
+  if(!editWired){
+    $('eName').oninput=e=>{S.name=e.target.value.trim();save()};
+    $('eGoal').oninput=e=>{S.goal=e.target.value;save();$('goalText').textContent=S.goal};
+    $('eTarget').oninput=e=>{S.target=e.target.value;save()};
+    $('eQuitDate').oninput=e=>{S.quitDate=e.target.value;save()};
+    $('eSpend').oninput=e=>{S.weeklySpend=e.target.value;save()};
+    editWired=true}
+  const ae=document.activeElement,inEdit=$('p-edit').contains(ae);
+  [['eName',S.name],['eGoal',S.goal],['eTarget',S.target],['eQuitDate',S.quitDate],['eSpend',S.weeklySpend]].forEach(([id,v])=>{if(ae!==$(id))$(id).value=v??''});
+  $('eQuitWrap').style.display=S.goalType==='quit'?'':'none';
+  if(inEdit)return;
+  chips($('eGoalType'),Object.values(GOALS).map(g=>g[0]),[GOALS[S.goalType][0]],true,v=>{const k=Object.keys(GOALS).find(k=>GOALS[k][0]===v[0]);if(k){S.goalType=k;save();render()}});
+  $('eShow').innerHTML=SHOW_OPTS.map(([k,l])=>`<div class="tog"><span>${l}</span><label class="sw"><input type="checkbox" data-k="${k}" ${S.show[k]?'checked':''} aria-label="${l}"><span></span></label></div>`).join('');
+  $('eShow').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.show[i.dataset.k]=i.checked;save();render()});
+  listEd('eReasons',()=>S.reasons,v=>S.reasons=v,'Add a reason');habitEd();
+  ['places','feelings','situations','helpers'].forEach(k=>listEd('eO-'+k,()=>S.opts[k],v=>S.opts[k]=v,'Add an option'));
+}
+function listEd(id,get,set,ph){
+  const el=$(id),arr=get();
+  el.innerHTML=arr.map((v,i)=>`<div class="r"><input type="text" value="${esc(v)}" data-i="${i}" aria-label="Edit"><button data-i="${i}" aria-label="Remove">✕</button></div>`).join('')+`<div class="add"><input type="text" placeholder="${ph}"><button>Add</button></div>`;
+  el.querySelectorAll('.r input').forEach(inp=>{inp.oninput=()=>{arr[inp.dataset.i]=inp.value;set(arr);save()};inp.onblur=()=>{set(arr.filter(x=>x.trim()));save();setTimeout(render)}});
+  el.querySelectorAll('.r button').forEach(b=>b.onclick=()=>{arr.splice(b.dataset.i,1);set(arr);save();listEd(id,get,set,ph);render()});
+  const ai=el.querySelector('.add input'),add=()=>{const v=ai.value.trim();if(!v)return;arr.push(v);set(arr);save();listEd(id,get,set,ph);render()};
+  el.querySelector('.add button').onclick=add;ai.onkeydown=e=>{if(e.key==='Enter')add()};
+}
+function habitEd(){
+  const el=$('eHabits');
+  el.innerHTML=S.habits.map((h,i)=>`<div class="r"><input type="text" value="${esc(h.name)}" data-i="${i}" aria-label="Edit habit"><button data-i="${i}" aria-label="Remove">✕</button></div>`).join('')+
+    `<div class="add"><input type="text" placeholder="Add a habit"><button>Add</button></div><p class="muted" style="margin-top:8px">New habits count toward your streak from the day you add them.</p>`;
+  el.querySelectorAll('.r input').forEach(inp=>{inp.oninput=()=>{S.habits[inp.dataset.i].name=inp.value;save()};inp.onblur=()=>setTimeout(render)});
+  el.querySelectorAll('.r button').forEach(b=>b.onclick=async()=>{if(!await confirmBox('Remove this habit? It will drop off your tracker.'))return;S.habits.splice(b.dataset.i,1);save();habitEd();render()});
+  const ai=el.querySelector('.add input'),add=()=>{const v=ai.value.trim();if(!v)return;S.habits.push({id:uid(),name:v,from:dayKey(new Date())});save();habitEd();render();toast('New habit added.')};
+  el.querySelector('.add button').onclick=add;ai.onkeydown=e=>{if(e.key==='Enter')add()};
+}
+
+/* ---------- backup ---------- */
+window.exportData=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='clearpath-backup-'+dayKey(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+window.importData=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.vapes||!d.habits)throw 0;S=Object.assign(defaults(),d,{setupDone:true});save();render();toast('Backup loaded.')}catch(x){toast('That file didn\'t work. Try another backup.')}};r.readAsText(f);e.target.value=''};
+window.resetAll=async()=>{if(!await confirmBox('This clears everything on this phone. Are you sure?'))return;S=defaults();save();render();startSetup(false)};
+
+/* ---------- guided setup ---------- */
+let D,step=0;
+const ART=`<svg class="hello-art" viewBox="0 0 300 170" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--green-soft)"/><stop offset="1" stop-color="var(--bg)"/></linearGradient></defs>
+<rect width="300" height="170" rx="22" fill="url(#hg)"/><path d="M20 150 C90 140 110 95 160 92 S240 60 280 30" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/>
+<circle cx="20" cy="150" r="9" fill="var(--amber)"/><circle cx="280" cy="30" r="13" fill="var(--green)"/><path d="M274 30l4 4 8-9" stroke="var(--green-ink)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const STEPS=[
+ {t:()=>`${ART}<h1>Let's set this up around you</h1><p class="muted">A few quick questions, about two minutes. You can change any of it later.</p>
+   <label class="f" for="dName">What should we call you?</label><input type="text" id="dName" value="${esc(D.name)}" placeholder="Your first name">
+   <p class="muted" style="margin-top:14px">Everything you enter stays on this phone. Nobody else can see it.</p>`,
+  s:()=>{D.name=$('dName').value.trim()}},
+ {t:()=>`<h1>About your vaping</h1><p class="muted">No right or wrong answers. This just helps you see where you're starting.</p>
+   <label class="f">How long have you been vaping?</label><div class="chips" id="dYears"></div>
+   <label class="f">How often do you vape?</label><div class="chips" id="dOften"></div>
+   <label class="f">How soon after waking is your first one?</label><div class="chips" id="dFirst"></div>
+   <label class="f">Did you smoke cigarettes before?</label><div class="chips" id="dSmoked"></div>`,
+  a:()=>{chips($('dYears'),['Under a year','1 to 3 years','3 to 5 years','5+ years'],[D.profile.years],true,v=>D.profile.years=v[0]||'');
+   chips($('dOften'),['A few times a day','Most hours','Pretty much all day'],[D.profile.often],true,v=>D.profile.often=v[0]||'');
+   chips($('dFirst'),['Within 5 minutes','Within 30 minutes','Within an hour','Later in the day'],[D.profile.first],true,v=>D.profile.first=v[0]||'');
+   chips($('dSmoked'),['Yes','No'],[D.profile.smoked],true,v=>D.profile.smoked=v[0]||'')}},
+ {t:()=>`<h1>What's your goal?</h1><p class="muted">Pick what feels right today. You can switch any time.</p>
+   ${Object.entries(GOALS).map(([k,[a,b]])=>`<button class="opt${D.goalType===k?' on':''}" data-g="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}
+   <div id="dDateWrap" style="display:${D.goalType==='quit'?'':'none'}"><label class="f" for="dDate">Quit date</label><input type="date" id="dDate" value="${esc(D.quitDate)}"></div>
+   <label class="f" for="dTarget">Weekly target (optional)</label><input type="number" id="dTarget" min="0" inputmode="numeric" value="${esc(D.target)}" placeholder="Most vapes you're aiming for each week">`,
+  a:()=>document.querySelectorAll('.opt[data-g]').forEach(b=>b.onclick=()=>{D.goalType=b.dataset.g;document.querySelectorAll('.opt[data-g]').forEach(x=>x.classList.toggle('on',x===b));$('dDateWrap').style.display=D.goalType==='quit'?'':'none'}),
+  s:()=>{D.quitDate=$('dDate').value;D.target=$('dTarget').value}},
+ {t:()=>`<h1>Why do you want to change?</h1><p class="muted">Pick any, or add your own. These sit on your home screen as a reminder.</p>
+   <div class="chips" id="dReasons"></div><div class="add" style="margin-top:12px"><input type="text" id="dReasonNew" placeholder="Add your own reason"><button id="dReasonAdd">Add</button></div>`,
+  a:()=>{const draw=()=>chips($('dReasons'),[...new Set([...REASONS,...D.reasons])],D.reasons,false,v=>D.reasons=v);draw();
+   const add=()=>{const v=$('dReasonNew').value.trim();if(v&&!D.reasons.includes(v)){D.reasons.push(v);$('dReasonNew').value='';draw()}};$('dReasonAdd').onclick=add;$('dReasonNew').onkeydown=e=>{if(e.key==='Enter')add()}}},
+ {t:()=>`<h1>When do you tend to vape?</h1><p class="muted">Your best guess is fine. These show first when you log, and they shape your habit ideas.</p><div class="chips" id="dTrig"></div>`,
+  a:()=>chips($('dTrig'),TRIGGERS,D.triggers,false,v=>D.triggers=v)},
+ {t:()=>`<h1>What do you want to see?</h1><p class="muted">Keep your home screen simple. Turn on what helps you.</p>
+   ${SHOW_OPTS.map(([k,l])=>`<div class="tog"><span>${l}</span><label class="sw"><input type="checkbox" data-k="${k}" ${D.show[k]?'checked':''} aria-label="${l}"><span></span></label></div>`).join('')}
+   <div id="dSpendWrap" style="display:${D.show.money?'':'none'}"><label class="f" for="dSpend">Roughly what do you spend a week? ($)</label><input type="number" id="dSpend" min="0" inputmode="decimal" value="${esc(D.weeklySpend)}"></div>`,
+  a:()=>document.querySelectorAll('#stepBody .sw input').forEach(i=>i.onchange=()=>{D.show[i.dataset.k]=i.checked;if(i.dataset.k==='money')$('dSpendWrap').style.display=i.checked?'':'none'}),
+  s:()=>{D.weeklySpend=$('dSpend').value}},
+ {t:()=>`<h1>Pick a few small habits</h1><p class="muted">These are based on your answers. Start with two or three. Small wins add up.</p>
+   <div class="chips" id="dHab"></div><div class="add" style="margin-top:12px"><input type="text" id="dHabNew" placeholder="Add your own habit"><button id="dHabAdd">Add</button></div>`,
+  a:()=>{const sug=[...new Set([...D.triggers.map(t=>HABIT_FOR[t]).filter(Boolean),...BASE_HABITS,...D.habitNames])];
+   if(!D.habitPicked){D.habitNames=sug.slice(0,3);D.habitPicked=true}
+   const draw=()=>chips($('dHab'),[...new Set([...sug,...D.habitNames])],D.habitNames,false,v=>D.habitNames=v);draw();
+   const add=()=>{const v=$('dHabNew').value.trim();if(v&&!D.habitNames.includes(v)){D.habitNames.push(v);$('dHabNew').value='';draw()}};$('dHabAdd').onclick=add;$('dHabNew').onkeydown=e=>{if(e.key==='Enter')add()}}},
+ {t:()=>`<h1>You're all set${D.name?', '+esc(D.name):''}</h1><p class="muted">Here's how it works.</p>
+   <div class="card"><b>Log every vape.</b> One tap is enough. Add details when you can.</div>
+   <div class="card"><b>Log the wins too.</b> When you beat a craving, note what helped.</div>
+   <div class="card"><b>Check your patterns.</b> After a few weeks, the Insights tab shows when and why. You can share a summary with your doctor or coach.</div>
+   <p class="muted">Clear Path builds awareness. It's not a treatment. For extra support, Quitline is free on 0800 778 778.</p>`}
+];
+function drawStep(){
+  $('prog').innerHTML=STEPS.map((_,i)=>`<span class="${i<=step?'done':''}"></span>`).join('');
+  $('stepBody').innerHTML=STEPS[step].t();STEPS[step].a&&STEPS[step].a();
+  $('sBack').style.visibility=step?'visible':'hidden';
+  $('sNext').textContent=step===STEPS.length-1?'Start using Clear Path':'Next';
+  $('setup').scrollTo(0,0);
+}
+$('sBack').onclick=()=>{STEPS[step].s&&STEPS[step].s();if(step>0){step--;drawStep()}};
+$('sNext').onclick=()=>{STEPS[step].s&&STEPS[step].s();if(step<STEPS.length-1){step++;drawStep()}else finishSetup()};
+window.startSetup=redo=>{
+  D={name:S.name,profile:{...S.profile},goalType:S.goalType,quitDate:S.quitDate,target:S.target,reasons:[...S.reasons],triggers:[...(S.triggers||[])],
+     show:{...S.show},weeklySpend:S.weeklySpend,habitNames:redo?S.habits.map(h=>h.name):[],habitPicked:!!redo};
+  step=0;drawStep();$('setup').classList.add('on')};
+function finishSetup(){
+  const goalText={cut:'Cut down slowly, with fewer vapes each week.',quit:D.quitDate?`Vape free from ${parseDay(D.quitDate).toLocaleDateString('en-NZ',{day:'numeric',month:'long'})}.`:'Quit on my chosen date.',aware:'Notice when and why I vape.'};
+  const autoGoals=['Cut down slowly, with fewer vapes each week.','Notice when and why I vape.','Quit on my chosen date.'];
+  if(!S.goal||autoGoals.includes(S.goal)||S.goal.startsWith('Vape free from')||D.goalType!==S.goalType)S.goal=goalText[D.goalType];
+  Object.assign(S,{name:D.name,profile:D.profile,goalType:D.goalType,quitDate:D.quitDate,target:D.target,reasons:D.reasons,triggers:D.triggers,show:D.show,weeklySpend:D.weeklySpend,setupDone:true});
+  const today=dayKey(new Date());
+  S.habits=D.habitNames.map(n=>S.habits.find(h=>h.name===n)||{id:uid(),name:n,from:today});
+  const extra=D.triggers.filter(t=>!S.opts.situations.some(s=>s.toLowerCase()===t.toLowerCase()));S.opts.situations=[...extra,...S.opts.situations];
+  save();$('setup').classList.remove('on');render();toast(`Welcome${S.name?', '+S.name:''}. One log at a time.`)}
+
+render();setInterval(tickTimer,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if(!S.setupDone)startSetup(false);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
